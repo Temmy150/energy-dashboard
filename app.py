@@ -7,19 +7,19 @@ from datetime import datetime, timedelta
 import requests
 import random
 
-# ─────────────────────────────────────────────
+#
 #  PAGE CONFIG
-# ─────────────────────────────────────────────
+#
 st.set_page_config(
     page_title="DE Energy Intelligence",
-    page_icon="⚡",
+    page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ─────────────────────────────────────────────
+#
 #  STYLES
-# ─────────────────────────────────────────────
+#
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
@@ -71,9 +71,9 @@ SOURCE_COLORS = {
     'Nuclear':'#8B5CF6','Gas':'#E05A4E','Coal':'#6B7280','Hydro':'#60A5FA','Biomass':'#92400E',
 }
 
-# ─────────────────────────────────────────────
+#
 #  SMARD LIVE DATA
-# ─────────────────────────────────────────────
+#
 @st.cache_data(ttl=900)
 def fetch_smard_live(days_back=7):
     try:
@@ -101,9 +101,8 @@ def fetch_smard_live(days_back=7):
     except Exception:
         return None, False
 
-# ─────────────────────────────────────────────
+
 #  HISTORICAL DATA
-# ─────────────────────────────────────────────
 @st.cache_data
 def get_annual_mix():
     years = list(range(2010, 2025))
@@ -151,9 +150,9 @@ def get_storage():
         'Pumped_GWh':[38]*10,'Target_2030':[100]*10,
     })
 
-# ─────────────────────────────────────────────
+#
 #  GRID DISPATCH SIMULATION
-# ─────────────────────────────────────────────
+#
 def run_dispatch(battery_mwh, battery_mw, solar_mw, wind_mw, price_buy, price_sell, strategy, season):
     np.random.seed(99)
     hours = np.arange(24)
@@ -209,9 +208,9 @@ def run_dispatch(battery_mwh, battery_mw, solar_mw, wind_mw, price_buy, price_se
         'duration_h':battery_mwh/battery_mw if battery_mw>0 else 0,
     }
 
-# ─────────────────────────────────────────────
+#
 #  DATA CENTER SIMULATION
-# ─────────────────────────────────────────────
+#
 LOCATION_PROFILES = {
     'Germany (North)': {'solar_cf':0.11,'wind_cf':0.30,'label':'High wind, moderate solar'},
     'Germany (South)': {'solar_cf':0.14,'wind_cf':0.18,'label':'Higher solar, lower wind'},
@@ -276,56 +275,56 @@ def run_dc_simulation(dc_mw, solar_mw, wind_mw, battery_mwh, battery_mw,
         'monthly':monthly,'sample':sample,
     }
 
-# ─────────────────────────────────────────────
+#
 #  SIDEBAR
-# ─────────────────────────────────────────────
+#
 with st.sidebar:
     st.markdown('<div class="section-title">Navigation</div>', unsafe_allow_html=True)
     page = st.radio("", [
-        "⚡ Energy Dashboard",
-        "🔋 Grid Dispatch Sim",
-        "🏢 Data Center Planner",
-        "📡 Live SMARD Data",
-        "📂 Upload Your Data",
+        "Energy Dashboard",
+        "Grid Dispatch Sim",
+        "Data Center Planner",
+        "Live SMARD Data",
+        "Upload Your Data",
     ], label_visibility="collapsed")
     st.markdown("---")
     st.markdown("""<div style="font-size:0.75rem;color:#8FA898;line-height:1.7">
     <b style="color:#C8B89A">Data Sources</b><br>
-    · ENTSO-E Transparency Platform<br>
-    · Bundesnetzagentur SMARD<br>
-    · Ember Climate<br>
-    · Live SMARD API (15-min updates)<br><br>
+    ENTSO-E Transparency Platform<br>
+    Bundesnetzagentur SMARD<br>
+    Ember Climate<br>
+    Live SMARD API (15-min updates)<br><br>
     <span style="color:#C8B89A">Germany · 2010–2025</span>
     </div>""", unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────
+#
 #  HEADER
-# ─────────────────────────────────────────────
+#
 titles = {
-    "⚡ Energy Dashboard":    ("GERMANY ENERGY TRANSITION","Generation Mix · Prices · Duck Curve · Storage · 2010–2024"),
-    "🔋 Grid Dispatch Sim":   ("GRID DISPATCH SIMULATION","AI-Assisted Battery Management · Merit Order · Intraday Optimisation"),
-    "🏢 Data Center Planner": ("DATA CENTER POWER PLANNER","Renewable Self-Sufficiency · Grid Dependency · Storage Sizing"),
-    "📡 Live SMARD Data":     ("LIVE GERMAN GRID DATA","Real-time via Bundesnetzagentur SMARD API · Updated every 15 minutes"),
-    "📂 Upload Your Data":    ("CUSTOM DATASET ANALYSIS","Upload your own CSV · Analyse generation, load, and price data"),
+    "Energy Dashboard":    ("GERMANY ENERGY TRANSITION","Generation Mix · Prices · Duck Curve · Storage · 2010–2024"),
+    "Grid Dispatch Sim":   ("GRID DISPATCH SIMULATION","AI-Assisted Battery Management · Merit Order · Intraday Optimisation"),
+    "Data Center Planner": ("DATA CENTER POWER PLANNER","Renewable Self-Sufficiency · Grid Dependency · Storage Sizing"),
+    "Live SMARD Data":     ("LIVE GERMAN GRID DATA","Real-time via Bundesnetzagentur SMARD API · Updated every 15 minutes"),
+    "Upload Your Data":    ("CUSTOM DATASET ANALYSIS","Upload your own CSV · Analyse generation, load, and price data"),
 }
 t, s = titles[page]
 st.markdown(f'<div style="padding:1.2rem 0 1rem 0;border-bottom:1px solid var(--border);margin-bottom:1.2rem"><p class="main-title">{t}</p><p class="main-sub">{s}</p></div>', unsafe_allow_html=True)
 
 
-# ═══════════════════════════════════════════
+#
 #  PAGE 1: ENERGY DASHBOARD
-# ═══════════════════════════════════════════
-if page == "⚡ Energy Dashboard":
+#
+if page == "Energy Dashboard":
     df_mix=get_annual_mix(); df_price=get_spot_prices(); df_duck=get_duck_curve(); df_stor=get_storage()
     col1,col2,col3,col4 = st.columns(4)
     re_2024 = df_mix[df_mix.Year==2024][['Solar','Wind Onshore','Wind Offshore','Hydro','Biomass']].sum(axis=1).values[0] / \
               df_mix[df_mix.Year==2024][['Solar','Wind Onshore','Wind Offshore','Nuclear','Coal','Gas','Hydro','Biomass']].sum(axis=1).values[0]*100
-    with col1: st.markdown(f'<div class="metric-card"><div class="metric-label">RE Share 2024</div><div class="metric-value">{re_2024:.0f}%</div><div class="metric-delta-pos">▲ +12pp vs 2020</div></div>',unsafe_allow_html=True)
-    with col2: st.markdown('<div class="metric-card"><div class="metric-label">Avg Spot Price 2024</div><div class="metric-value">€78/MWh</div><div class="metric-delta-neg">▼ −58% vs 2022 peak</div></div>',unsafe_allow_html=True)
-    with col3: st.markdown('<div class="metric-card"><div class="metric-label">Installed Solar 2024</div><div class="metric-value">90 GW</div><div class="metric-delta-pos">▲ +8 GW YoY</div></div>',unsafe_allow_html=True)
-    with col4: st.markdown('<div class="metric-card"><div class="metric-label">Battery Storage</div><div class="metric-value">13 GWh</div><div class="metric-delta-pos">▲ 13x since 2018</div></div>',unsafe_allow_html=True)
+    with col1: st.markdown(f'<div class="metric-card"><div class="metric-label">RE Share 2024</div><div class="metric-value">{re_2024:.0f}%</div><div class="metric-delta-pos">+12pp vs 2020</div></div>',unsafe_allow_html=True)
+    with col2: st.markdown('<div class="metric-card"><div class="metric-label">Avg Spot Price 2024</div><div class="metric-value">€78/MWh</div><div class="metric-delta-neg">-58% vs 2022 peak</div></div>',unsafe_allow_html=True)
+    with col3: st.markdown('<div class="metric-card"><div class="metric-label">Installed Solar 2024</div><div class="metric-value">90 GW</div><div class="metric-delta-pos">+8 GW YoY</div></div>',unsafe_allow_html=True)
+    with col4: st.markdown('<div class="metric-card"><div class="metric-label">Battery Storage</div><div class="metric-value">13 GWh</div><div class="metric-delta-pos">+13x since 2018</div></div>',unsafe_allow_html=True)
     st.markdown("<br>",unsafe_allow_html=True)
-    tab1,tab2,tab3,tab4 = st.tabs(["⚡ Generation Mix","💶 Spot Prices","🦆 Duck Curve","🔋 Storage"])
+    tab1,tab2,tab3,tab4 = st.tabs(["Generation Mix","Spot Prices","Duck Curve","Storage"])
     with tab1:
         st.markdown('<div class="section-title">Annual Electricity Generation by Source — Germany (TWh)</div>',unsafe_allow_html=True)
         fig=go.Figure()
@@ -335,8 +334,8 @@ if page == "⚡ Energy Dashboard":
             legend=dict(orientation='h',yanchor='bottom',y=1.02,xanchor='left',x=0,font=dict(color='#C8B89A',size=10)))
         st.plotly_chart(fig,use_container_width=True)
         ca,cb=st.columns(2)
-        with ca: st.markdown('<div class="info-box">🌬️ <b>Wind + Solar</b> now account for over 50% of German generation, up from ~10% in 2010. Offshore wind is growing fastest on a percentage basis.</div>',unsafe_allow_html=True)
-        with cb: st.markdown('<div class="info-box">⚠️ <b>Nuclear exit (2023)</b> created a structural gap partially filled by gas — the central tension in Germany\'s short-term CO₂ trajectory.</div>',unsafe_allow_html=True)
+        with ca: st.markdown('<div class="info-box"><b>Wind + Solar</b> now account for over 50% of German generation, up from ~10% in 2010. Offshore wind is growing fastest on a percentage basis.</div>',unsafe_allow_html=True)
+        with cb: st.markdown('<div class="info-box"><b>Nuclear exit (2023)</b> created a structural gap partially filled by gas — the central tension in Germany\'s short-term CO₂ trajectory.</div>',unsafe_allow_html=True)
     with tab2:
         st.markdown('<div class="section-title">German Day-Ahead Spot Prices vs Renewable Penetration</div>',unsafe_allow_html=True)
         fig2=make_subplots(specs=[[{"secondary_y":True}]])
@@ -346,7 +345,7 @@ if page == "⚡ Energy Dashboard":
         fig2.update_yaxes(title_text='€/MWh',secondary_y=False,**AXIS_STYLE)
         fig2.update_yaxes(title_text='RE Share %',secondary_y=True,**AXIS_STYLE)
         st.plotly_chart(fig2,use_container_width=True)
-        st.markdown('<div class="info-box">📊 <b>Merit Order Effect:</b> When renewables are high they push expensive gas and coal off the dispatch stack, suppressing spot prices. The 2021–22 spike was driven by the gas supply crisis overriding this effect.</div>',unsafe_allow_html=True)
+        st.markdown('<div class="info-box"><b>Merit Order Effect:</b> When renewables are high they push expensive gas and coal off the dispatch stack, suppressing spot prices. The 2021–22 spike was driven by the gas supply crisis overriding this effect.</div>',unsafe_allow_html=True)
     with tab3:
         st.markdown('<div class="section-title">The Duck Curve — Net Load Profile (GW) — Typical Spring Day</div>',unsafe_allow_html=True)
         fig3=go.Figure()
@@ -360,8 +359,8 @@ if page == "⚡ Energy Dashboard":
             yaxis=AXIS_STYLE,xaxis_title='Hour of Day',yaxis_title='GW')
         st.plotly_chart(fig3,use_container_width=True)
         ca,cb=st.columns(2)
-        with ca: st.markdown('<div class="info-box">🦆 The belly deepens each year as solar grows. By 2030, midday net load could go <b>negative</b> on sunny spring days — creating curtailment pressure without storage.</div>',unsafe_allow_html=True)
-        with cb: st.markdown('<div class="info-box">🌅 The evening ramp-rate is steepening — Germany needs fast-response assets (batteries, gas peakers, DSM) that can respond in minutes, not hours.</div>',unsafe_allow_html=True)
+        with ca: st.markdown('<div class="info-box">The belly deepens each year as solar grows. By 2030, midday net load could go <b>negative</b> on sunny spring days — creating curtailment pressure without storage.</div>',unsafe_allow_html=True)
+        with cb: st.markdown('<div class="info-box">The evening ramp-rate is steepening — Germany needs fast-response assets (batteries, gas peakers, DSM) that can respond in minutes, not hours.</div>',unsafe_allow_html=True)
     with tab4:
         st.markdown('<div class="section-title">Energy Storage Capacity — Germany (GWh)</div>',unsafe_allow_html=True)
         fig4=go.Figure()
@@ -370,15 +369,15 @@ if page == "⚡ Energy Dashboard":
         fig4.add_trace(go.Scatter(x=df_stor['Year'],y=df_stor['Target_2030'],name='2030 Battery Target',line=dict(color='#F5C842',dash='dash',width=1.5),mode='lines'))
         fig4.update_layout(barmode='stack',**CHART_THEME,height=380,xaxis=AXIS_STYLE,yaxis=AXIS_STYLE,legend=LEGEND_STYLE,yaxis_title='GWh')
         st.plotly_chart(fig4,use_container_width=True)
-        st.markdown('<div class="info-box">🔋 Battery storage is growing exponentially but remains small relative to the <b>missing money problem</b> — peaker plants cannot earn enough on energy markets alone to justify investment, creating a capacity adequacy risk as coal exits.</div>',unsafe_allow_html=True)
+        st.markdown('<div class="info-box">Battery storage is growing exponentially but remains small relative to the <b>missing money problem</b> — peaker plants cannot earn enough on energy markets alone to justify investment, creating a capacity adequacy risk as coal exits.</div>',unsafe_allow_html=True)
 
 
-# ═══════════════════════════════════════════
+#
 #  PAGE 2: GRID DISPATCH SIM
-# ═══════════════════════════════════════════
-elif page == "🔋 Grid Dispatch Sim":
-    st.markdown('<div class="info-box">⚙️ This simulation models an AI-assisted grid dispatch agent managing a utility-scale battery, making hourly charge/discharge decisions based on renewable generation, demand, and spot prices.</div>',unsafe_allow_html=True)
-    with st.expander("📖 Understanding the Parameters — click to expand"):
+#
+elif page == "Grid Dispatch Sim":
+    st.markdown('<div class="info-box">This simulation models an AI-assisted grid dispatch agent managing a utility-scale battery, making hourly charge/discharge decisions based on renewable generation, demand, and spot prices.</div>',unsafe_allow_html=True)
+    with st.expander("Understanding the Parameters — click to expand"):
         st.markdown("""
 **Battery Capacity (MWh)** — total energy storage. Think of it as the size of a water tank.
 A 200 MWh battery can power a 200 MW load for 1 hour, or a 100 MW load for 2 hours.
@@ -470,15 +469,15 @@ These three often point in different directions — that tension is what grid op
     exp={'Price Optimised':"Acts like a financial trader. Charges below the buy threshold (cheap surplus electricity) and discharges above the sell threshold (expensive peak). Maximises arbitrage revenue but may not reduce CO₂.",
          'Renewables First':"Absorbs renewable surplus — charges when solar/wind exceeds demand, preventing curtailment. Discharges at demand peaks to reduce gas/coal dispatch. Best for Energiewende alignment.",
          'CO2 Minimised':"Charges from renewable surplus. Discharges specifically at high-demand morning and evening peaks where the marginal generator is typically gas or coal. Directly reduces CO₂ intensity."}
-    st.markdown(f'<div class="info-box">🤖 <b>Strategy: {strategy}</b><br>{exp[strategy]}</div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="info-box"><b>Strategy: {strategy}</b><br>{exp[strategy]}</div>',unsafe_allow_html=True)
 
 
-# ═══════════════════════════════════════════
+#
 #  PAGE 3: DATA CENTER PLANNER
-# ═══════════════════════════════════════════
-elif page == "🏢 Data Center Planner":
-    st.markdown('<div class="info-box">🏢 <b>The Problem:</b> Data centers require constant high-power electricity. AI training clusters can draw 50–200 MW continuously. Hyperscalers are increasingly pursuing on-site renewables + storage to achieve energy security and net-zero commitments. This tool models what that looks like in practice.</div>',unsafe_allow_html=True)
-    with st.expander("📖 Understanding the Parameters — click to expand"):
+#
+elif page == "Data Center Planner":
+    st.markdown('<div class="info-box"><b>The Problem:</b> Data centers require constant high-power electricity. AI training clusters can draw 50–200 MW continuously. Hyperscalers are increasingly pursuing on-site renewables + storage to achieve energy security and net-zero commitments. This tool models what that looks like in practice.</div>',unsafe_allow_html=True)
+    with st.expander("Understanding the Parameters — click to expand"):
         st.markdown("""
 **Data Center Load (MW)** — constant power draw. A 100 MW data center consumes ~876 GWh/year (100 MW × 8,760 hours).
 For reference: large hyperscale facilities are 100–500 MW. AI training clusters are 50–200 MW.
@@ -517,7 +516,7 @@ Bridging that gap with storage alone gets expensive very quickly — this is why
         load_profile=st.selectbox("Load Profile",['Flat (24/7)','Business Hours Peak','Night-Heavy (ML Training)'])
         location=st.selectbox("Location",list(LOCATION_PROFILES.keys()))
         lp=LOCATION_PROFILES[location]
-        st.markdown(f'<div class="explain-box">📍 {lp["label"]}<br>Solar CF: {lp["solar_cf"]*100:.0f}% avg · Wind CF: {lp["wind_cf"]*100:.0f}% avg</div>',unsafe_allow_html=True)
+        st.markdown(f'<div class="explain-box">{lp["label"]}<br>Solar CF: {lp["solar_cf"]*100:.0f}% avg · Wind CF: {lp["wind_cf"]*100:.0f}% avg</div>',unsafe_allow_html=True)
     with col2:
         st.markdown("**Renewable Assets**")
         solar_mw=st.slider("Solar Capacity (MW)",0,500,100,10,help="Nameplate solar — output = capacity × capacity factor (varies by hour/season)")
@@ -544,7 +543,7 @@ Bridging that gap with storage alone gets expensive very quickly — this is why
     with k4: st.markdown(f'<div class="metric-card"><div class="metric-label">CO₂ Avoided</div><div class="metric-value" style="color:#5DBF8A">{results["co2_avoided_kt"]:.0f} kt</div><div class="metric-delta-pos">vs full grid supply</div></div>',unsafe_allow_html=True)
     with k5: st.markdown(f'<div class="metric-card"><div class="metric-label">Zero-Grid Hours</div><div class="metric-value" style="color:#5DBF8A">{results["hours_zero_grid"]:,}</div><div class="metric-delta-pos">of 8,760 hrs/yr</div></div>',unsafe_allow_html=True)
     st.markdown("<br>",unsafe_allow_html=True)
-    tab_m,tab_w,tab_mix,tab_sc=st.tabs(["📅 Monthly","📈 Sample Week","🥧 Energy Mix","🔍 Scenarios"])
+    tab_m,tab_w,tab_mix,tab_sc=st.tabs(["Monthly","Sample Week","Energy Mix","Scenarios"])
     with tab_m:
         st.markdown('<div class="section-title">Monthly Generation vs Demand (GWh)</div>',unsafe_allow_html=True)
         months=[m['month'] for m in results['monthly']]
@@ -558,8 +557,8 @@ Bridging that gap with storage alone gets expensive very quickly — this is why
         fig_m.update_layout(barmode='stack',**CHART_THEME,height=380,xaxis=AXIS_STYLE,yaxis=AXIS_STYLE,yaxis_title='GWh',legend=LEGEND_STYLE)
         st.plotly_chart(fig_m,use_container_width=True)
         ca,cb=st.columns(2)
-        with ca: st.markdown('<div class="info-box">❄️ <b>Winter gap:</b> Solar drops sharply. Wind partially compensates but grid dependency spikes. This is the Dunkelflaute risk — the hardest problem for renewable-powered data centers.</div>',unsafe_allow_html=True)
-        with cb: st.markdown('<div class="info-box">☀️ <b>Summer surplus:</b> Solar often exceeds DC demand at midday. Without sufficient battery, surplus is curtailed — wasted. This is where battery sizing decisions matter most.</div>',unsafe_allow_html=True)
+        with ca: st.markdown('<div class="info-box"><b>Winter gap:</b> Solar drops sharply. Wind partially compensates but grid dependency spikes. This is the Dunkelflaute risk — the hardest problem for renewable-powered data centers.</div>',unsafe_allow_html=True)
+        with cb: st.markdown('<div class="info-box"><b>Summer surplus:</b> Solar often exceeds DC demand at midday. Without sufficient battery, surplus is curtailed — wasted. This is where battery sizing decisions matter most.</div>',unsafe_allow_html=True)
     with tab_w:
         st.markdown('<div class="section-title">Sample Week — Generation, Load & Battery SOC</div>',unsafe_allow_html=True)
         s=results['sample']
@@ -604,14 +603,14 @@ Bridging that gap with storage alone gets expensive very quickly — this is why
         fig_sc.add_trace(go.Bar(x=[s['name'] for s in scenarios],y=[s['grid_cost'] for s in scenarios],marker_color=sc_colors,showlegend=False,hovertemplate='%{x}<br>€%{y:.1f}M<extra></extra>'),row=1,col=2)
         fig_sc.update_layout(**CHART_THEME,height=380,xaxis=dict(**AXIS_STYLE,tickangle=-35),xaxis2=dict(**AXIS_STYLE,tickangle=-35),yaxis=AXIS_STYLE,yaxis2=AXIS_STYLE)
         st.plotly_chart(fig_sc,use_container_width=True)
-        st.markdown(f'<div class="info-box">💡 <b>Your configuration</b> achieves <b>{results["self_sufficiency"]:.1f}% self-sufficiency</b> with {solar_mw}MW solar, {wind_mw}MW wind, and {battery_mwh}MWh battery — drawing {results["total_grid_gwh"]:.0f} GWh from the grid at €{results["grid_cost_meur"]:.1f}M/year. To reach 80%+ self-sufficiency, consider increasing battery capacity to bridge Dunkelflaute gaps in winter, or adding a PPA to supplement flat baseload coverage.</div>',unsafe_allow_html=True)
+        st.markdown(f'<div class="info-box"><b>Your configuration</b> achieves <b>{results["self_sufficiency"]:.1f}% self-sufficiency</b> with {solar_mw}MW solar, {wind_mw}MW wind, and {battery_mwh}MWh battery — drawing {results["total_grid_gwh"]:.0f} GWh from the grid at €{results["grid_cost_meur"]:.1f}M/year. To reach 80%+ self-sufficiency, consider increasing battery capacity to bridge Dunkelflaute gaps in winter, or adding a PPA to supplement flat baseload coverage.</div>',unsafe_allow_html=True)
 
 
-# ═══════════════════════════════════════════
+#
 #  PAGE 4: LIVE SMARD DATA
-# ═══════════════════════════════════════════
-elif page == "📡 Live SMARD Data":
-    st.markdown('<div class="info-box">📡 <b>Live data from Bundesnetzagentur SMARD</b> — Germany\'s official grid transparency platform. No API key required. Data updates every 15 minutes. Shows actual generation by source and grid load for the German market.</div>',unsafe_allow_html=True)
+#
+elif page == "Live SMARD Data":
+    st.markdown('<div class="info-box"><b>Live data from Bundesnetzagentur SMARD</b> — Germany\'s official grid transparency platform. No API key required. Data updates every 15 minutes. Shows actual generation by source and grid load for the German market.</div>',unsafe_allow_html=True)
     days_back=st.slider("Days of data to fetch",1,14,7)
     with st.spinner("Fetching live data from SMARD API..."):
         df_live,success=fetch_smard_live(days_back)
@@ -642,17 +641,17 @@ elif page == "📡 Live SMARD Data":
         st.plotly_chart(fig_live,use_container_width=True)
         st.markdown('<div class="section-title">Raw Data (last 96 entries)</div>',unsafe_allow_html=True)
         st.dataframe(df_live.tail(96).round(4),use_container_width=True)
-        st.download_button("⬇️ Download as CSV",df_live.to_csv(),"smard_live_data.csv","text/csv")
+        st.download_button("Download as CSV",df_live.to_csv(),"smard_live_data.csv","text/csv")
     else:
         st.warning("Could not reach SMARD API — likely blocked by a corporate network proxy.")
-        st.markdown('<div class="info-box">📥 <b>Manual download:</b> Go to smard.de/en/downloadcenter, select Germany, choose generation by source, download as CSV, then use the Upload tab to analyse it here.</div>',unsafe_allow_html=True)
+        st.markdown('<div class="info-box"><b>Manual download:</b> Go to smard.de/en/downloadcenter, select Germany, choose generation by source, download as CSV, then use the Upload tab to analyse it here.</div>',unsafe_allow_html=True)
 
 
-# ═══════════════════════════════════════════
+#
 #  PAGE 5: UPLOAD YOUR DATA
-# ═══════════════════════════════════════════
-elif page == "📂 Upload Your Data":
-    st.markdown('<div class="info-box">📂 Upload your own CSV dataset to visualise and analyse it here. Download real data from SMARD (smard.de), ENTSO-E Transparency Platform, or any other source. The tool auto-detects columns and renders appropriate charts.</div>',unsafe_allow_html=True)
+#
+elif page == "Upload Your Data":
+    st.markdown('<div class="info-box">Upload your own CSV dataset to visualise and analyse it here. Download real data from SMARD (smard.de), ENTSO-E Transparency Platform, or any other source. The tool auto-detects columns and renders appropriate charts.</div>',unsafe_allow_html=True)
     st.markdown('<div class="explain-box"><b>Expected format:</b> A timestamp column (any date/datetime format) + one or more numeric columns such as load_mw, solar_mw, wind_mw, price_eur_mwh. Column names do not need to match exactly.</div>',unsafe_allow_html=True)
     uploaded=st.file_uploader("Upload CSV file",type=["csv"])
     if uploaded:
@@ -681,16 +680,16 @@ elif page == "📂 Upload Your Data":
                     st.plotly_chart(fig_up,use_container_width=True)
                     st.markdown('<div class="section-title">Summary Statistics</div>',unsafe_allow_html=True)
                     st.dataframe(df_up[selected].describe().round(2),use_container_width=True)
-                    st.download_button("⬇️ Download Processed Data",df_up[selected].to_csv(),"processed_data.csv","text/csv")
+                    st.download_button("Download Processed Data",df_up[selected].to_csv(),"processed_data.csv","text/csv")
             else:
                 st.error("No numeric columns found. Please check the CSV format.")
         except Exception as e:
             st.error(f"Error reading file: {e}")
     else:
-        st.markdown('<div class="explain-box"><b>Where to get real data:</b><br><br>· <b>SMARD (Germany)</b> — smard.de/en/downloadcenter → generation by source → download CSV<br>· <b>ENTSO-E</b> — transparency.entsoe.eu → generation → download for any EU country<br>· <b>Ember Climate</b> — ember-climate.org/data → European electricity data<br><br>SMARD is free with no login. ENTSO-E requires a free registration.</div>',unsafe_allow_html=True)
+        st.markdown('<div class="explain-box"><b>Where to get real data:</b><br><br><b>SMARD (Germany)</b> — smard.de/en/downloadcenter → generation by source → download CSV<br><b>ENTSO-E</b> — transparency.entsoe.eu → generation → download for any EU country<br><b>Ember Climate</b> — ember-climate.org/data → European electricity data<br><br>SMARD is free with no login. ENTSO-E requires a free registration.</div>',unsafe_allow_html=True)
         sample=pd.DataFrame({'timestamp':pd.date_range('2024-01-01',periods=48,freq='h'),
             'load_mw':np.random.normal(45000,5000,48).round(0),
             'solar_mw':np.maximum(0,20000*np.sin(np.tile(np.linspace(0,np.pi,24),2))).round(0),
             'wind_mw':np.random.normal(15000,4000,48).round(0),
             'price_eur_mwh':np.random.normal(75,20,48).round(2)})
-        st.download_button("⬇️ Download Sample CSV Template",sample.to_csv(index=False),"sample_energy_data.csv","text/csv",help="Download a sample CSV to see the expected format")
+        st.download_button("Download Sample CSV Template",sample.to_csv(index=False),"sample_energy_data.csv","text/csv",help="Download a sample CSV to see the expected format")
